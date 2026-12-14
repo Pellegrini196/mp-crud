@@ -1,0 +1,13 @@
+# Dependências
+node_modules/
+
+# Segredos e ambiente
+.env
+.env.*
+*.pem
+*.key
+
+# Logs e temporários
+*.log
+npm-debug.log*
+.DS_Store

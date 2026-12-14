@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Licenças · CRUD mpsoftware</title>
+<link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=5" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css?v=5">
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <a class="marca" href="/" aria-label="mpsoftware CRUD"><img class="logo-claro" src="/logo-mpsoftware.svg?v=5" alt="mpsoftware" width="96" height="30"><img class="logo-escuro" src="/logo-mpsoftware-escuro.svg?v=5" alt="" width="96" height="30"><span>CRUD</span></a>
+    <div class="topo-dir">
+      <p class="conectado" id="conectado"></p>
+      <p class="aviso-demo">Atividade acadêmica · Dados de exemplo</p>
+      <button type="button" class="tema-btn" id="tema" title="Alternar tema" aria-label="Alternar tema">
+        <svg class="ic-escuro" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="ic-claro" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <div class="cabecalho">
+      <h1>Licenças</h1>
+      <button type="button" class="btn principal" id="nova">Nova licença</button>
+    </div>
+
+    <form class="filtros" id="filtros" role="search">
+      <label class="campo largo"><span>Buscar</span>
+        <input type="search" name="q" placeholder="Cliente, e-mail, chave ou pedido" maxlength="100"></label>
+      <label class="campo"><span>Status</span>
+        <select name="status"><option value="">Todos os status</option><option value="pago">Pago</option><option value="estornado">Estornado</option><option value="bloqueado">Bloqueado</option></select></label>
+      <label class="campo"><span>Canal</span>
+        <select name="canal"><option value="">Todos os canais</option><option value="mercado_livre">Mercado Livre</option><option value="hotmart">Hotmart</option><option value="manual">Manual</option></select></label>
+      <label class="campo"><span>Exibir</span>
+        <select name="excluidas"><option value="">Ativas</option><option value="1">Excluídas</option></select></label>
+    </form>
+
+    <div class="chips" role="group" aria-label="Filtros rápidos">
+      <button type="button" class="chip" data-campo="todas"><span>Todas ativas</span><b data-n="ativas">–</b></button>
+      <span class="chip-sep" aria-hidden="true"></span>
+      <button type="button" class="chip" data-campo="status" data-valor="pago"><span><i class="pt st-pago"></i>Pagas</span><b data-n="pago">–</b></button>
+      <button type="button" class="chip" data-campo="status" data-valor="estornado"><span><i class="pt st-estornado"></i>Estornadas</span><b data-n="estornado">–</b></button>
+      <button type="button" class="chip" data-campo="status" data-valor="bloqueado"><span><i class="pt st-bloqueado"></i>Bloqueadas</span><b data-n="bloqueado">–</b></button>
+      <span class="chip-sep" aria-hidden="true"></span>
+      <button type="button" class="chip" data-campo="canal" data-valor="mercado_livre"><span>Mercado Livre</span><b data-n="mercado_livre">–</b></button>
+      <button type="button" class="chip" data-campo="canal" data-valor="hotmart"><span>Hotmart</span><b data-n="hotmart">–</b></button>
+      <button type="button" class="chip" data-campo="canal" data-valor="manual"><span>Manual</span><b data-n="manual">–</b></button>
+      <span class="chip-sep" aria-hidden="true"></span>
+      <button type="button" class="chip" data-campo="excluidas" data-valor="1"><span>Excluídas</span><b data-n="excluidas">–</b></button>
+    </div>
+
+    <div id="aviso" class="aviso" hidden role="status"></div>
+
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr>
+          <th>Pago em</th><th>Cliente</th><th>Chave</th><th>Canal e pedido</th>
+          <th class="num">Valor</th><th>Status</th><th><span class="sr">Ações</span></th>
+        </tr></thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </div>
+    <div class="paginacao">
+      <span id="contagem"></span>
+      <div><button type="button" class="btn contorno" id="anterior">Anterior</button>
+      <button type="button" class="btn contorno" id="proxima">Próxima</button></div>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg-form" aria-labelledby="form-titulo">
+  <form id="form" novalidate>
+    <h2 id="form-titulo">Nova licença</h2>
+    <p id="form-chave" class="sub"></p>
+    <div id="form-erro" class="aviso erro" hidden></div>
+    <div class="grade">
+      <label class="campo largo"><span>Nome do cliente *</span><input name="cliente_nome" maxlength="120" required><small></small></label>
+      <label class="campo largo"><span>E-mail *</span><input name="cliente_email" type="email" maxlength="254" required><small></small></label>
+      <label class="campo"><span>CPF ou CNPJ</span><input name="cliente_documento" class="mono" inputmode="numeric" maxlength="18"><small></small></label>
+      <label class="campo"><span>Telefone</span><input name="cliente_telefone" class="mono" inputmode="numeric" maxlength="15" placeholder="(44) 99999-9999"><small></small></label>
+      <label class="campo"><span>Canal *</span>
+        <select name="canal" required><option value="">Escolha o canal</option><option value="mercado_livre">Mercado Livre</option><option value="hotmart">Hotmart</option><option value="manual">Manual</option></select><small></small></label>
+      <label class="campo"><span>Pedido <em id="pedido-obr">*</em></span><input name="pedido" class="mono" maxlength="40"><small></small></label>
+      <label class="campo"><span>Valor (R$) *</span><input name="valor" class="mono" inputmode="decimal" placeholder="0,00" required><small></small></label>
+      <label class="campo"><span>Pago em *</span><input name="pago_em" type="datetime-local" required><small></small></label>
+      <label class="campo"><span>Status *</span>
+        <select name="status"><option value="pago">Pago</option><option value="estornado">Estornado</option><option value="bloqueado">Bloqueado</option></select><small></small></label>
+    </div>
+    <div class="acoes">
+      <button type="button" class="btn contorno" data-fechar>Cancelar</button>
+      <button type="submit" class="btn principal" id="salvar">Criar licença</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-confirma" aria-labelledby="conf-titulo">
+  <h2 id="conf-titulo"></h2>
+  <p id="conf-texto"></p>
+  <div class="acoes">
+    <button type="button" class="btn contorno" data-fechar>Cancelar</button>
+    <button type="button" class="btn perigo" id="conf-ok"></button>
+  </div>
+</dialog>
+
+<script src="/app.js?v=5"></script>
+</body>
+</html>
